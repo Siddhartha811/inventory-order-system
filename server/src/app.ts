@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env";
+import { notFound, errorHandler } from "./middleware/errorHandler";
+
 
 const app = express();
 
@@ -12,5 +14,8 @@ app.use(express.json({ limit: "100kb" }));
 app.get("/api/v1/health", (_req, res) => {
   res.json({ success: true, data: { status: "ok" } });
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
