@@ -159,7 +159,11 @@ export default function OrdersPage() {
                 const units = o.items.reduce((sum, i) => sum + i.quantity, 0);
                 return (
                   <tr key={o.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-700">{o.orderNumber}</td>
+                    <td className="px-4 py-3">
+  <Link to={`/orders/${o.id}`} className="font-mono text-xs font-medium text-indigo-700 hover:underline">
+    {o.orderNumber}
+  </Link>
+</td>
                     <td className="px-4 py-3">
                       <p className="font-medium">{o.customerName}</p>
                       <p className="text-xs text-slate-500">{o.customerEmail}</p>

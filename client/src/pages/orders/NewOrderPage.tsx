@@ -83,7 +83,7 @@ export default function NewOrderPage() {
       qc.invalidateQueries({ queryKey: ["orders"] });
       qc.invalidateQueries({ queryKey: ["products"] });
       toast.success(replayed ? `Order ${order.orderNumber} was already placed` : `Order ${order.orderNumber} placed`);
-      navigate("/orders");
+      navigate(`/orders/${order.id}`);
     },
     onError: (err) => setServerError(getErrorMessage(err)),
   });

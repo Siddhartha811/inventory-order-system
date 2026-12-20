@@ -28,3 +28,18 @@ export async function createOrder(input: CreateOrderInput, idempotencyKey: strin
   });
   return { order: res.data.data, replayed: res.headers["idempotent-replay"] === "true" };
 }
+
+export async function getOrder(id: string) {
+  const { data } = await api.get<ApiSuccess<Order>>(`/orders/${id}`);
+  return data.data;
+}
+
+export async function updateOrderStatus(id: string, status: OrderStatus, reason?: string) {
+  const { data } = await api.patch<ApiSuccess<Order>>(`/orders/${id}/status`, { status, reason });
+  return data.data;
+}
+
+export async function cancelOrder(id: string, reason: string) {
+  const { data } = await api.post<ApiSuccess<Order>>(`/orders/${id}/cancel`, { reason });
+  return data.data;
+}
