@@ -1,6 +1,7 @@
 import { ClientSession, Types } from "mongoose";
 import { Role } from "../constants";
 import { AuditLog } from "../models/AuditLog";
+import { ListAuditLogsQuery } from "../schemas/audit.schemas";
 
 export interface Actor {
   id: string;
@@ -48,4 +49,39 @@ export async function recordAudit(input: AuditInput) {
     ],
     { session: input.session }
   );
+}
+
+export async function listAuditLogs(q: ListAuditLogsQuery) {
+  const filter: Record<string, unknown> = {};
+  if (q.entityType) filter.entityType = q.entityType;
+  if (q.entityId) filter.entityId = q.entityId;
+  if (q.actorId) filter.actorId = q.actorId;
+  if (q.from || q.to) {
+    filter.createdAt = { ...(q.from && { $gte: q.from }), ...(q.to && { $lte: q.to }) };
+  }
+
+  const [items, total] = await Promise.all([
+    AuditLog.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((q.page - 1) * q.limit)
+      .limit(q.limit),
+    AuditLog.countDocuments(filter),
+  ]);
+
+  return {
+    items: items.map((d) => ({
+      id: d._id.toString(),
+      actorId: d.actorId.toString(),
+      actorRole: d.actorRole,
+      action: d.action,
+      entityType: d.entityType,
+      entityId: d.entityId.toString(),
+      before: d.before,
+      after: d.after,
+      changedFields: d.changedFields,
+      requestId: d.requestId,
+      createdAt: d.get("createdAt") as Date,
+    })),
+    meta: { page: q.page, limit: q.limit, total },
+  };
 }
