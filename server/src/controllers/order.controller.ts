@@ -30,3 +30,12 @@ export async function list(_req: Request, res: Response) {
 export async function getOne(req: Request, res: Response) {
   sendSuccess(res, await orderService.getOrder(req.params.id as string));
 }
+
+export async function updateStatus(req: Request, res: Response) {
+  const { status, reason } = req.body;
+  sendSuccess(res, await orderService.updateOrderStatus(req.params.id as string, status, reason, getActor(req)));
+}
+
+export async function cancel(req: Request, res: Response) {
+  sendSuccess(res, await orderService.cancelOrder(req.params.id as string, req.body.reason, getActor(req)));
+}

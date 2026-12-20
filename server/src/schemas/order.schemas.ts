@@ -6,6 +6,14 @@ const orderItemSchema = z.object({
   productId: objectIdString.transform((s) => s.toLowerCase()),
   quantity: z.number().int().min(1).max(10000),
 });
+export const updateStatusSchema = z.object({
+  status: z.enum(ORDER_STATUSES),
+  reason: z.string().trim().min(3).max(300).optional(),
+});
+
+export const cancelOrderSchema = z.object({
+  reason: z.string().trim().min(3).max(300),
+});
 
 export const createOrderSchema = z
   .object({

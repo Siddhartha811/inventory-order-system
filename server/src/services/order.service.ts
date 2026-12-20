@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import mongoose, { ClientSession, HydratedDocument, Types } from "mongoose";
+import { ORDER_TRANSITIONS, OrderStatus } from "../constants";
 import { Product } from "../models/Product";
 import { Order, IOrder } from "../models/Order";
 import { StockMovement } from "../models/StockMovement";
@@ -199,4 +200,118 @@ export async function listOrders(q: ListOrdersQuery) {
   ]);
 
   return { items: items.map(toOrderDto), meta: { page: q.page, limit: q.limit, total } };
+}
+
+export async function updateOrderStatus(
+  id: string,
+  to: OrderStatus,
+  reason: string | undefined,
+  actor: Actor
+) {
+  if (to === "cancelled") {
+    throw new AppError(400, "USE_CANCEL_ENDPOINT", "Use POST /orders/:id/cancel to cancel an order");
+  }
+
+  return mongoose.connection.transaction(async (session) => {
+    const order = await Order.findById(id).session(session);
+    if (!order) throw new AppError(404, "NOT_FOUND", "Order not found");
+
+    const from = order.status as OrderStatus;
+    const allowed = ORDER_TRANSITIONS[from];
+    if (!allowed.includes(to)) {
+      throw new AppError(409, "INVALID_STATUS_TRANSITION", `Cannot move order from ${from} to ${to}`, {
+        from,
+        to,
+        allowed,
+      });
+    }
+    if (actor.role === "staff" && to === "delivered") {
+      throw new AppError(403, "FORBIDDEN", "Staff cannot mark orders as delivered");
+    }
+
+    order.status = to;
+    order.statusHistory.push({
+      from,
+      to,
+      changedBy: new Types.ObjectId(actor.id),
+      at: new Date(),
+      reason,
+    });
+    await order.save({ session });
+
+    await recordAudit({
+      session,
+      actor,
+      action: "ORDER_STATUS_CHANGED",
+      entityType: "Order",
+      entityId: order._id,
+      before: { status: from },
+      after: { status: to },
+    });
+
+    return toOrderDto(order);
+  });
+}
+
+export async function cancelOrder(id: string, reason: string, actor: Actor) {
+  return mongoose.connection.transaction(async (session) => {
+    const order = await Order.findById(id).session(session);
+    if (!order) throw new AppError(404, "NOT_FOUND", "Order not found");
+
+    const from = order.status as OrderStatus;
+    if (!ORDER_TRANSITIONS[from].includes("cancelled")) {
+      throw new AppError(409, "INVALID_STATUS_TRANSITION", `An order in status ${from} cannot be cancelled`, {
+        from,
+        to: "cancelled",
+      });
+    }
+
+    const movements = [];
+    for (const item of order.items) {
+      const product = await Product.findOneAndUpdate(
+        { _id: item.productId },
+        { $inc: { stock: item.quantity } },
+        { new: true, session }
+      );
+      if (!product) {
+        throw new AppError(500, "DATA_INTEGRITY_ERROR", `Product ${item.productId} missing for order ${order.orderNumber}`);
+      }
+      movements.push({
+        productId: product._id,
+        type: "cancellation_restore" as const,
+        quantityDelta: item.quantity,
+        stockAfter: product.stock,
+        orderId: order._id,
+        performedBy: actor.id,
+        note: `Cancelled ${order.orderNumber}`,
+      });
+    }
+
+    order.status = "cancelled";
+    order.statusHistory.push({
+      from,
+      to: "cancelled",
+      changedBy: new Types.ObjectId(actor.id),
+      at: new Date(),
+      reason,
+    });
+    await order.save({ session });
+    await StockMovement.create(movements, { session });
+
+    await recordAudit({
+      session,
+      actor,
+      action: "ORDER_CANCELLED",
+      entityType: "Order",
+      entityId: order._id,
+      before: { status: from },
+      after: {
+        status: "cancelled",
+        cancelReason: reason,
+        restoredItems: order.items.map((i) => ({ productId: i.productId.toString(), quantity: i.quantity })),
+      },
+    });
+
+    return toOrderDto(order);
+  });
 }
