@@ -1,21 +1,37 @@
-import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth/AuthContext";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import AppLayout from "./components/AppLayout";
+import LoginPage from "./pages/LoginPage";
+import ComingSoonPage from "./pages/ComingSoonPage";
+
+function HomeRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.role === "staff" ? "/orders" : "/dashboard"} replace />;
+}
 
 export default function App() {
-  const [status, setStatus] = useState("checking...");
-
-  useEffect(() => {
-    fetch("/api/v1/health")
-      .then((r) => r.json())
-      .then((d) => setStatus(d.data.status))
-      .catch(() => setStatus("unreachable"));
-  }, []);
-
   return (
-    <div className="grid min-h-screen place-items-center">
-      <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
-        <h1 className="text-2xl font-semibold tracking-tight">Inventory OMS</h1>
-        <p className="mt-2 text-sm text-slate-600">API status: {status}</p>
-      </div>
-    </div>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<HomeRedirect />} />
+          <Route element={<ProtectedRoute roles={["admin", "manager"]} />}>
+            <Route path="dashboard" element={<ComingSoonPage title="Dashboard" />} />
+            <Route path="audit-logs" element={<ComingSoonPage title="Audit logs" />} />
+          </Route>
+          <Route path="products" element={<ComingSoonPage title="Products" />} />
+          <Route path="orders" element={<ComingSoonPage title="Orders" />} />
+          <Route element={<ProtectedRoute roles={["admin"]} />}>
+            <Route path="users" element={<ComingSoonPage title="Users" />} />
+          </Route>
+          <Route
+            path="*"
+            element={<ComingSoonPage title="Page not found" description="That page doesn't exist." />}
+          />
+        </Route>
+      </Route>
+    </Routes>
   );
 }
