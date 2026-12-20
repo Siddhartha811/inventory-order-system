@@ -4,6 +4,7 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
 import LoginPage from "./pages/LoginPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
+import ProductsPage from "./pages/products/ProductsPage";
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -21,7 +22,7 @@ export default function App() {
             <Route path="dashboard" element={<ComingSoonPage title="Dashboard" />} />
             <Route path="audit-logs" element={<ComingSoonPage title="Audit logs" />} />
           </Route>
-          <Route path="products" element={<ComingSoonPage title="Products" />} />
+          <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<ComingSoonPage title="Orders" />} />
           <Route element={<ProtectedRoute roles={["admin"]} />}>
             <Route path="users" element={<ComingSoonPage title="Users" />} />
