@@ -1,14 +1,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import clsx from "clsx";
 
 interface ModalProps {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  variant?: "center" | "drawer";
 }
 
-export default function Modal({ open, title, onClose, children }: ModalProps) {
+export default function Modal({ open, title, onClose, children, variant = "center" }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -25,7 +27,12 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-auto w-full max-w-lg rounded-2xl p-0 shadow-xl backdrop:bg-slate-900/40"
+      className={clsx(
+        "p-0 shadow-xl backdrop:bg-slate-900/40",
+        variant === "drawer"
+          ? "my-0 ml-auto mr-0 h-dvh max-h-dvh w-full max-w-md overflow-y-auto rounded-none"
+          : "m-auto w-full max-w-lg rounded-2xl"
+      )}
     >
       {open && (
         <div className="p-6">

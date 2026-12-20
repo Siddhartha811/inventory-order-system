@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Archive, Loader2, Package, Pencil, Plus, Search } from "lucide-react";
+import { Archive, History, Loader2, Package, Pencil, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
 import { archiveProduct, listProducts } from "../../api/products";
 import Badge from "../../components/Badge";
@@ -13,6 +13,9 @@ import { btnDanger, btnPrimary, btnSecondary, inputCls } from "../../lib/ui";
 import { useDebounce } from "../../lib/useDebounce";
 import type { Product } from "../../types/product";
 import ProductFormModal from "./ProductFormModal";
+import clsx from "clsx";
+import AdjustStockModal from "./AdjustStockModal";
+import StockHistoryDrawer from "./StockHistoryDrawer";
 
 const LIMIT = 10;
 type StatusFilter = "active" | "archived" | "all";
@@ -38,6 +41,32 @@ function StockCell({ p }: { p: Product }) {
   return <span>{p.stock}</span>;
 }
 
+function IconButton({
+  label,
+  onClick,
+  danger,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  danger?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={clsx(
+        "rounded-lg p-2 text-slate-500 transition",
+        danger ? "hover:bg-red-50 hover:text-red-700" : "hover:bg-slate-100 hover:text-slate-900"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function ProductsPage() {
   const { hasRole } = useAuth();
   const canWrite = hasRole("admin", "manager");
@@ -52,6 +81,8 @@ export default function ProductsPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [archiving, setArchiving] = useState<Product | null>(null);
+  const [adjusting, setAdjusting] = useState<Product | null>(null);
+  const [historyFor, setHistoryFor] = useState<Product | null>(null);
 
   const params = {
     page,
@@ -197,24 +228,24 @@ export default function ProductsPage() {
                   </td>
                   {canWrite && (
                     <td className="px-4 py-3">
-                      {p.isActive && (
-                        <div className="flex justify-end gap-1">
-                          <button
-                            onClick={() => setEditing(p)}
-                            aria-label={`Edit ${p.name}`}
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                          >
-                            <Pencil className="size-4" />
-                          </button>
-                          <button
-                            onClick={() => setArchiving(p)}
-                            aria-label={`Archive ${p.name}`}
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-700"
-                          >
-                            <Archive className="size-4" />
-                          </button>
-                        </div>
-                      )}
+                      <div className="flex justify-end gap-1">
+                        <IconButton label="Stock history" onClick={() => setHistoryFor(p)}>
+                          <History className="size-4" />
+                        </IconButton>
+                        {p.isActive && (
+                          <>
+                            <IconButton label="Adjust stock" onClick={() => setAdjusting(p)}>
+                              <SlidersHorizontal className="size-4" />
+                            </IconButton>
+                            <IconButton label={`Edit ${p.name}`} onClick={() => setEditing(p)}>
+                              <Pencil className="size-4" />
+                            </IconButton>
+                            <IconButton label={`Archive ${p.name}`} danger onClick={() => setArchiving(p)}>
+                              <Archive className="size-4" />
+                            </IconButton>
+                          </>
+                        )}
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -235,6 +266,9 @@ export default function ProductsPage() {
           setEditing(null);
         }}
       />
+
+      <AdjustStockModal product={adjusting} onClose={() => setAdjusting(null)} />
+      <StockHistoryDrawer product={historyFor} onClose={() => setHistoryFor(null)} />
 
       <Modal open={archiving !== null} title="Archive product?" onClose={() => setArchiving(null)}>
         <p className="text-sm text-slate-600">

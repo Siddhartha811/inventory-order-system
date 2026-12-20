@@ -10,3 +10,16 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
 }
+
+export type MovementType = "restock" | "sale" | "cancellation_restore" | "adjustment";
+
+export interface StockMovement {
+  id: string;
+  type: MovementType;
+  quantityDelta: number;
+  stockAfter: number;
+  orderId?: string;
+  performedBy: string;
+  note?: string;
+  createdAt: string;
+}
