@@ -9,6 +9,7 @@ import OrdersPage from "./pages/orders/OrdersPage";
 import NewOrderPage from "./pages/orders/NewOrderPage";
 import OrderDetailPage from "./pages/orders/OrderDetailPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
+import AuditLogsPage from "./pages/audit/AuditLogsPage";
 
 function HomeRedirect() {
   const { user } = useAuth();
@@ -24,7 +25,7 @@ export default function App() {
           <Route index element={<HomeRedirect />} />
           <Route element={<ProtectedRoute roles={["admin", "manager"]} />}>
             <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="audit-logs" element={<ComingSoonPage title="Audit logs" />} />
+            <Route path="audit-logs" element={<AuditLogsPage />} />
           </Route>
           <Route path="products" element={<ProductsPage />} />
           <Route path="orders" element={<OrdersPage />} />
