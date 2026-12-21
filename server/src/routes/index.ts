@@ -4,8 +4,10 @@ import productRoutes from "./product.routes";
 import auditRoutes from "./audit.routes";
 import orderRoutes from "./order.routes";
 import reportRoutes from "./report.routes";
+import userRoutes from "./user.routes";
 
 const router = Router();
+router.use("/users", userRoutes);
 router.use("/auth", authRoutes);
 router.use("/products", productRoutes);
 router.use("/audit-logs", auditRoutes);
