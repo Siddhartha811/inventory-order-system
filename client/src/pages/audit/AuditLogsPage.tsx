@@ -11,7 +11,7 @@ import { btnSecondary, inputCls } from "../../lib/ui";
 import DiffView, { fieldLabel } from "./DiffView";
 
 const LIMIT = 15;
-const ENTITY_TYPES = ["Product", "Order"] as const;
+const ENTITY_TYPES = ["Product", "Order", "User"] as const;
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
 const ACTIONS: Record<string, { label: string; tone: Tone }> = {
@@ -22,6 +22,7 @@ const ACTIONS: Record<string, { label: string; tone: Tone }> = {
   ORDER_CREATED: { label: "Order created", tone: "green" },
   ORDER_STATUS_CHANGED: { label: "Status changed", tone: "indigo" },
   ORDER_CANCELLED: { label: "Order cancelled", tone: "red" },
+USER_UPDATED: { label: "User updated", tone: "blue" },
 };
 
 export default function AuditLogsPage() {
