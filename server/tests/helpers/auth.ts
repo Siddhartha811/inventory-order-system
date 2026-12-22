@@ -33,3 +33,6 @@ export async function loginAs(role: Role = "staff") {
     cookies: res.headers["set-cookie"] as unknown as string[],
   };
 }
+// Extracts just "refreshToken=<value>" from a Set-Cookie header list
+export const refreshCookie = (setCookie: string[]) =>
+  setCookie.map((c) => c.split(";")[0]).find((c) => c.startsWith("refreshToken=")) ?? "";
