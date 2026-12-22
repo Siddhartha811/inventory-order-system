@@ -135,7 +135,8 @@ describe("POST /auth/refresh", () => {
   it("detects reuse of a rotated token and revokes every session", async () => {
     const user = await createUser("staff");
     const first = refreshCookie(setCookies(await login(user.email)));
-    const second = refreshCookie(setCookies(await refresh(first)));
+        const second = refreshCookie(setCookies(await refresh(first)));
+    await RefreshToken.updateMany({ userId: user._id }, { rotatedAt: new Date(Date.now() - 60_000) });
 
     const replay = await refresh(first);
     expect(replay.status).toBe(401);
@@ -196,7 +197,10 @@ describe("POST /auth/refresh", () => {
     const cookie = refreshCookie(setCookies(await login(user.email)));
 
     const [a, b] = await Promise.all([refresh(cookie), refresh(cookie)]);
-    expect([a.status, b.status].sort()).toEqual([200, 401]);
+        expect([a.status, b.status].sort()).toEqual([200, 409]);
+    // the loser did not sign anyone out: the winner's new cookie still works
+    const winner = a.status === 200 ? a : b;
+    expect((await refresh(refreshCookie(setCookies(winner)))).status).toBe(200);
   });
 });
 

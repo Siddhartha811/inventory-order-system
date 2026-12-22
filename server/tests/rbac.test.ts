@@ -32,6 +32,7 @@ const routes: { method: Method; path: string; allowed: Role[] }[] = [
   { method: "get", path: "/users", allowed: ADMIN_ONLY },
   { method: "patch", path: `/users/${ID}`, allowed: ADMIN_ONLY },
   { method: "post", path: "/auth/register", allowed: ADMIN_ONLY },
+  { method: "post", path: "/auth/change-password", allowed: ALL },
 ];
 
 const cases = routes.flatMap(({ method, path, allowed }) => [

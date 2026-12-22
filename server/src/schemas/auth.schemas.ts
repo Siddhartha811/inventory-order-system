@@ -14,3 +14,7 @@ export const registerSchema = z.object({
   password: z.string().min(8).max(72),
   role: z.enum(ROLES).default("staff"),
 });
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: z.string().min(8).max(72),
+});

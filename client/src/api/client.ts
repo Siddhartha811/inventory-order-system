@@ -18,19 +18,33 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const callRefresh = () => axios.post("/api/v1/auth/refresh", null, { withCredentials: true });
+
+async function requestRefresh(): Promise<string> {
+  let res;
+  try {
+    res = await callRefresh();
+  } catch (err) {
+    // Another tab rotated the cookie a moment ago, so the browser now holds the new
+    // one. Retry once after a short pause.
+    if (axios.isAxiosError(err) && err.response?.data?.error?.code === "REFRESH_RACE") {
+      await new Promise((r) => setTimeout(r, 400));
+      res = await callRefresh();
+    } else {
+      throw err;
+    }
+  }
+  const token = res.data.data.accessToken as string;
+  setAccessToken(token);
+  return token;
+}
+
 // One refresh at a time: parallel 401s (and React StrictMode's double effect)
 // share the same promise, so the rotating refresh token is only used once.
 export function refreshAccessToken(): Promise<string> {
-  refreshPromise ??= axios
-    .post("/api/v1/auth/refresh", null, { withCredentials: true })
-    .then((res) => {
-      const token = res.data.data.accessToken as string;
-      setAccessToken(token);
-      return token;
-    })
-    .finally(() => {
-      refreshPromise = null;
-    });
+  refreshPromise ??= requestRefresh().finally(() => {
+    refreshPromise = null;
+  });
   return refreshPromise;
 }
 

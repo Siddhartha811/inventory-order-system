@@ -6,6 +6,7 @@ const refreshTokenSchema = new Schema(
     tokenHash: { type: String, required: true, unique: true },
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date },
+    rotatedAt: { type: Date },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

@@ -2,12 +2,14 @@ import { Request, Response } from "express";
 import { env } from "../config/env";
 import { AppError } from "../utils/AppError";
 import { sendSuccess } from "../utils/response";
+import { getActor } from "../utils/actor";
 import {
   registerUser,
   loginUser,
   rotateRefreshToken,
   revokeRefreshToken,
   getProfile,
+  changePassword as changePasswordFor,
 } from "../services/auth.service";
 
 const COOKIE = "refreshToken";
@@ -21,7 +23,7 @@ const cookieOptions = () => ({
 });
 
 export async function register(req: Request, res: Response) {
-  const user = await registerUser(req.body);
+  const user = await registerUser(req.body, getActor(req));
   sendSuccess(res, user, 201);
 }
 
@@ -48,4 +50,15 @@ export async function logout(req: Request, res: Response) {
 
 export async function me(req: Request, res: Response) {
   sendSuccess(res, await getProfile(req.user!.id));
+}
+
+export async function changePassword(req: Request, res: Response) {
+  const { accessToken, refreshToken } = await changePasswordFor(
+    req.user!.id,
+    req.body.currentPassword,
+    req.body.newPassword,
+    getActor(req)
+  );
+  res.cookie(COOKIE, refreshToken, cookieOptions());
+  sendSuccess(res, { accessToken });
 }
