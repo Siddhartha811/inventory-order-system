@@ -156,7 +156,7 @@ describe("POST /orders", () => {
       items: [{ productId: keyboard.id, quantity: 1 }],
     });
 
-    const mutations: [string, (b: Body) => unknown][] = [
+    const mutations: [string, (b: Body) => object][] = [
       ["an empty item list", (b) => ({ ...b, items: [] })],
       ["a duplicated product", (b) => ({ ...b, items: [...b.items, ...b.items] })],
       ["a zero quantity", (b) => ({ ...b, items: [{ ...b.items[0], quantity: 0 }] })],
