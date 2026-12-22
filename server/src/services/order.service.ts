@@ -95,7 +95,7 @@ export async function createOrder(
       const previous = await Product.findOneAndUpdate(
         { _id: item.productId, isActive: true, stock: { $gte: item.quantity } },
         { $inc: { stock: -item.quantity } },
-        { new: false, session }
+        { returnDocument: "before", session }
       );
       if (!previous) throw await stockFailure(item.productId, session);
 
@@ -138,7 +138,7 @@ export async function createOrder(
     );
 
     // 4. Ledger rows, 5. audit log
-    await StockMovement.create(movements, { session });
+    await StockMovement.create(movements, { session, ordered: true });
     await recordAudit({
       session,
       actor,
@@ -271,7 +271,7 @@ export async function cancelOrder(id: string, reason: string, actor: Actor) {
       const product = await Product.findOneAndUpdate(
         { _id: item.productId },
         { $inc: { stock: item.quantity } },
-        { new: true, session }
+        { returnDocument: "after", session }
       );
       if (!product) {
         throw new AppError(500, "DATA_INTEGRITY_ERROR", `Product ${item.productId} missing for order ${order.orderNumber}`);
@@ -296,7 +296,7 @@ export async function cancelOrder(id: string, reason: string, actor: Actor) {
       reason,
     });
     await order.save({ session });
-    await StockMovement.create(movements, { session });
+    await StockMovement.create(movements, { session, ordered: true });
 
     await recordAudit({
       session,

@@ -12,7 +12,7 @@ export async function adjustStock(productId: string, input: StockAdjustmentInput
     const previous = await Product.findOneAndUpdate(
       { _id: productId, stock: { $gte: Math.max(0, -input.quantityDelta) } },
       { $inc: { stock: input.quantityDelta } },
-      { new: false, session }
+      { returnDocument: "before", session }
     );
 
     if (!previous) {
