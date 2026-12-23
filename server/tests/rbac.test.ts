@@ -29,6 +29,8 @@ const routes: { method: Method; path: string; allowed: Role[] }[] = [
     (r) => ({ method: "get" as Method, path: `/reports/${r}`, allowed: MANAGERS })
   ),
   { method: "get", path: "/audit-logs", allowed: MANAGERS },
+  { method: "get", path: "/reports/stock-reconciliation", allowed: MANAGERS },
+
   { method: "get", path: "/users", allowed: ADMIN_ONLY },
   { method: "patch", path: `/users/${ID}`, allowed: ADMIN_ONLY },
   { method: "post", path: "/auth/register", allowed: ADMIN_ONLY },

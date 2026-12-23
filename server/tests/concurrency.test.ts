@@ -199,5 +199,9 @@ describe("mixed workload", () => {
     expect(await Order.countDocuments({ status: "cancelled" })).toBe(4);
     expect(await StockMovement.countDocuments({ type: "sale" })).toBe(16);
     expect(await StockMovement.countDocuments({ type: "cancellation_restore" })).toBe(4);
+        const reconciliation = await request(app)
+      .get(`${API}/reports/stock-reconciliation`)
+      .set(bearer(admin.token));
+    expect(reconciliation.body.data.productsWithDrift).toBe(0);
   });
 });
