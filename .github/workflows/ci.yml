@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Restore MongoDB test binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: server/node_modules/.cache/mongodb-memory-server
           key: mongodb-memory-server-7.0.14-${{ runner.os }}
