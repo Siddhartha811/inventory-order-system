@@ -7,6 +7,7 @@ import clsx from "clsx";
 import Badge from "../../components/Badge";
 import Panel from "../../components/Panel";
 import StatCard from "../../components/StatCard";
+import StockIntegrityCard from "./StockIntegrityCard";
 import StatusBadge from "../../components/StatusBadge";
 import {
   getLowStock,
@@ -125,6 +126,8 @@ export default function DashboardPage() {
           sub="At or below reorder level"
         />
       </div>
+
+            <StockIntegrityCard />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Panel

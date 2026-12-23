@@ -28,3 +28,10 @@ export async function logout(): Promise<void> {
     setAccessToken(null);
   }
 }
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const { data } = await api.post<ApiSuccess<{ accessToken: string }>>("/auth/change-password", {
+    currentPassword,
+    newPassword,
+  });
+  setAccessToken(data.data.accessToken);
+}

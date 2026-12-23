@@ -60,3 +60,23 @@ export const getOrdersByStatus = (params: { from?: string }) =>
   get<StatusCount[]>("/reports/orders-by-status", params);
 export const getLowStock = () => get<LowStockRow[]>("/reports/low-stock");
 export const getValuation = () => get<Valuation>("/reports/inventory-valuation");
+export interface ReconciliationItem {
+  productId: string;
+  sku: string;
+  name: string;
+  isActive: boolean;
+  stock: number;
+  ledgerTotal: number;
+  movements: number;
+  drift: number;
+}
+
+export interface Reconciliation {
+  checkedAt: string;
+  productsChecked: number;
+  productsWithDrift: number;
+  items: ReconciliationItem[];
+}
+
+export const getReconciliation = () =>
+  get<Reconciliation>("/reports/stock-reconciliation", { onlyDrift: true });

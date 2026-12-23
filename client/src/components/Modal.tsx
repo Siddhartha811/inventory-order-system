@@ -2,12 +2,18 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import clsx from "clsx";
 
+const VARIANTS = {
+  center: "m-auto w-full max-w-lg rounded-2xl",
+  drawer: "my-0 ml-auto mr-0 h-dvh max-h-dvh w-full max-w-md overflow-y-auto rounded-none",
+  drawerLeft: "my-0 ml-0 mr-auto h-dvh max-h-dvh w-full max-w-xs overflow-y-auto rounded-none",
+} as const;
+
 interface ModalProps {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
-  variant?: "center" | "drawer";
+  variant?: keyof typeof VARIANTS;
 }
 
 export default function Modal({ open, title, onClose, children, variant = "center" }: ModalProps) {
@@ -27,12 +33,7 @@ export default function Modal({ open, title, onClose, children, variant = "cente
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={clsx(
-        "p-0 shadow-xl backdrop:bg-slate-900/40",
-        variant === "drawer"
-          ? "my-0 ml-auto mr-0 h-dvh max-h-dvh w-full max-w-md overflow-y-auto rounded-none"
-          : "m-auto w-full max-w-lg rounded-2xl"
-      )}
+      className={clsx("p-0 shadow-xl backdrop:bg-slate-900/40", VARIANTS[variant])}
     >
       {open && (
         <div className="p-6">

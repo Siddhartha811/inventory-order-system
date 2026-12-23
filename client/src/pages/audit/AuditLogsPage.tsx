@@ -23,6 +23,8 @@ const ACTIONS: Record<string, { label: string; tone: Tone }> = {
   ORDER_STATUS_CHANGED: { label: "Status changed", tone: "indigo" },
   ORDER_CANCELLED: { label: "Order cancelled", tone: "red" },
 USER_UPDATED: { label: "User updated", tone: "blue" },
+USER_CREATED: { label: "User created", tone: "green" },
+USER_PASSWORD_CHANGED: { label: "Password changed", tone: "amber" },
 };
 
 export default function AuditLogsPage() {
