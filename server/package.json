@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "db:seed": "tsx src/scripts/seedAdmin.ts",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
-    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "db:seed:demo": "tsx src/scripts/seedDemo.ts"
   },
   "keywords": [],
   "author": "",

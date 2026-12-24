@@ -10,6 +10,7 @@ import { apiLimiter } from "./middleware/rateLimit";
 
 
 const app = express();
+app.set("trust proxy", env.TRUST_PROXY);
 app.use(requestId);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
@@ -18,6 +19,11 @@ app.use(cookieParser());
 
 app.get("/api/v1/health", (_req, res) => {
   res.json({ success: true, data: { status: "ok" } });
+});
+// API responses are per-user: never let a CDN or browser cache them
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
 });
 app.use("/api", apiLimiter);
 app.use("/api/v1", routes);
